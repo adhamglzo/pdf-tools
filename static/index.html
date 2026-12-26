@@ -121,6 +121,30 @@
   .tbar { display:flex; align-items:center; justify-content:space-between; margin-top:6px; color:var(--muted); font-size:13px; }
   .loading { grid-column:1/-1; color:var(--muted); text-align:center; padding:18px; }
 
+  /* Write */
+  #tool-write { max-width:900px; }
+  .wbar { display:none; position:sticky; top:0; z-index:3; flex-wrap:wrap; align-items:center; gap:8px; margin-top:14px; padding:8px; background:var(--side); border:1px solid var(--line); border-radius:14px; }
+  .has .wbar { display:flex; }
+  .wb { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 13px; background:var(--accent); border:1px solid var(--line); border-radius:10px; }
+  .wb:hover { background:var(--accent2); }
+  .wsel { display:flex; align-items:center; gap:4px; } .wsel[hidden] { display:none; }
+  .wsel .ib[aria-pressed=true] { background:var(--accent); color:var(--text); }
+  .wsel .ib { font-weight:600; }
+  .sw { width:26px; height:26px; margin:0 2px; padding:0; border-radius:50%; border:2px solid var(--muted); }
+  .sw[aria-pressed=true] { outline:2px solid var(--glow); outline-offset:2px; }
+  .wnav { margin-left:auto; display:flex; align-items:center; gap:2px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .stage { display:none; position:relative; margin-top:12px; background:#fff; border-radius:6px; overflow:hidden; cursor:text; touch-action:manipulation; user-select:none; }
+  .has .stage { display:block; }
+  .stage > img { display:block; width:100%; pointer-events:none; }
+  .it { position:absolute; cursor:move; touch-action:none; }
+  .it:hover { outline:1px dashed var(--accent2); outline-offset:3px; }
+  .it.on { outline:2px solid var(--accent2); outline-offset:3px; }
+  .it img { display:block; width:100%; height:100%; pointer-events:none; }
+  .tx { white-space:pre; line-height:1.25; min-width:.5em; min-height:1.25em; font-family:Arial,"Segoe UI",sans-serif; outline:0; }
+  .it.edit { cursor:text; } .it.edit .tx { user-select:text; caret-color:#0b1f19; }
+  .grip { display:none; position:absolute; right:-13px; bottom:-13px; width:20px; height:20px; padding:0; border-radius:50%; background:var(--glow); border:3px solid #fff; box-shadow:0 1px 5px #0007; cursor:nwse-resize; touch-action:none; }
+  .it.on .grip { display:block; }
+
   .go { width:100%; display:flex; justify-content:center; align-items:center; gap:10px; margin-top:24px; padding:14px; background:var(--accent2); border:1px solid var(--glow); border-radius:12px; font-size:16px; font-weight:600; }
   .go:hover { background:#2f8b6e; }
   .go:disabled { opacity:.55; cursor:wait; }
@@ -133,7 +157,7 @@
     body { display:block; }
     .side { position:static; height:auto; padding:18px 14px 12px; border-right:0; border-bottom:1px solid var(--line); }
     .brand { margin:0 4px 14px; }
-    .tabs { grid-template-columns:repeat(4,1fr); }
+    .tabs { grid-template-columns:repeat(5,1fr); }
     .tab { flex-direction:column; gap:6px; padding:8px 2px; text-align:center; font-size:14px; }
     .tab small { display:none; }
     .local { margin:12px 4px 0; }
@@ -150,6 +174,12 @@
   <symbol id="i-split" viewBox="0 0 24 24"><path d="M5 9V4a1 1 0 0 1 1-1h8l5 5v1M5 15v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/><path d="M14 3v5h5M2.5 12h3M8.5 12h3M14.5 12h3M20.5 12h1"/></symbol>
   <symbol id="i-compress" viewBox="0 0 24 24"><path d="M12 2.5v6M9 6l3 3 3-3M12 21.5v-6M9 18l3-3 3 3M4 12h16"/></symbol>
   <symbol id="i-rotate" viewBox="0 0 24 24"><rect x="8" y="9" width="8" height="11" rx="1"/><path d="M4 11a8 8 0 0 1 14-5M18.5 2.5V6.5h-4"/></symbol>
+  <symbol id="i-write" viewBox="0 0 24 24"><path d="M12 21H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h8l5 5v2"/><path d="M14 3v5h5M12.5 17.5l7-7 2 2-7 7-2.5.5Z"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="m4 18 5.5-5 4 3.5 2.5-2 4 3.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.5 9A8 8 0 1 1 4 13"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19.5 9A8 8 0 1 0 20 13"/></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
@@ -175,6 +205,7 @@
     <button type="button" class="tab" data-tool="split"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-split"/></svg></span><span><b>Split</b><small>Break into parts</small></span></button>
     <button type="button" class="tab" data-tool="compress"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-compress"/></svg></span><span><b>Compress</b><small>Make it smaller</small></span></button>
     <button type="button" class="tab" data-tool="rotate"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-rotate"/></svg></span><span><b>Rotate</b><small>Turn pages around</small></span></button>
+    <button type="button" class="tab" data-tool="write"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-write"/></svg></span><span><b>Write</b><small>Add text and images</small></span></button>
   </nav>
   <div class="local"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Runs locally. Your files never leave this laptop.</span></div>
 </aside>
@@ -250,6 +281,32 @@
     <ul class="files"></ul>
     <div class="thumbs"></div>
     <button type="button" class="go"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Rotate and download</button>
+    <div class="msg" role="status"></div>
+  </section>
+  <section class="panel" id="tool-write" data-tool="write">
+    <div class="head"><div><h2>Write on a PDF</h2><p class="hint">Click anywhere on the page and type. Drag things to move them.</p></div></div>
+    <button type="button" class="drop">
+      <svg class="art" viewBox="0 0 160 90" aria-hidden="true"><g transform="translate(52 16)"><path class="paper" d="M0 3a3 3 0 0 1 3-3h29l12 12v43a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z"/><path class="fold" d="M32 0v12h12Z"/><path class="ln" d="M8 23h28M8 32h20"/></g><path class="mk" d="M78 62l3-11 24-24 8 8-24 24ZM100 32l8 8"/></svg>
+      <span class="dt"><strong>Choose a PDF</strong><small>or drag it here</small></span>
+      <span class="again"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Choose a different PDF</span>
+    </button>
+    <input type="file" accept="application/pdf">
+    <ul class="files"></ul>
+    <div class="wbar" role="toolbar" aria-label="Write tools">
+      <button type="button" class="wb addt"><svg class="i" aria-hidden="true"><use href="#i-text"/></svg>Add text</button>
+      <button type="button" class="wb addi"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg>Add image</button>
+      <div class="wsel" hidden>
+        <span class="wsel" data-text>
+          <button type="button" class="ib" data-size="-2" title="Smaller text">A&minus;</button><button type="button" class="ib" data-size="2" title="Bigger text">A+</button>
+          <button type="button" class="ib" data-bold title="Bold">B</button>
+          <button type="button" class="sw" data-color="#111111" title="Black" style="background:#111111"></button><button type="button" class="sw" data-color="#1d3fae" title="Blue" style="background:#1d3fae"></button><button type="button" class="sw" data-color="#c01f2e" title="Red" style="background:#c01f2e"></button>
+        </span>
+        <button type="button" class="ib" data-del title="Delete"><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg></button>
+      </div>
+      <div class="wnav"><button type="button" class="ib" data-go="-1" title="Previous page"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button><span></span><button type="button" class="ib" data-go="1" title="Next page"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button></div>
+    </div>
+    <div class="stage"></div>
+    <button type="button" class="go"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Save and download</button>
     <div class="msg" role="status"></div>
   </section>
 </main>
@@ -366,6 +423,113 @@ function rotateViewer(panel) {
   };
 }
 
+// Write: text and pictures placed over the page. Positions are kept in PDF points, so they do not depend on the screen size
+function writeViewer(panel) {
+  const stage = panel.querySelector('.stage'); if (!stage) return null;
+  const bar = panel.querySelector('.wbar'), sel = bar.querySelector('.wsel'), textSel = bar.querySelector('[data-text]'), nav = bar.querySelector('.wnav span');
+  const pick = document.createElement('input'); pick.type = 'file'; pick.accept = 'image/png,image/jpeg,image/webp'; panel.append(pick);
+  const LINE = 1.25, FONT = 'Arial,"Segoe UI",sans-serif';
+  let file = null, items = [], pages = 0, now = 1, size = null, cache = {}, on = null, last = { size: 14, color: '#111111', bold: false }, job = 0;
+  const msg = panel.querySelector('.msg'), fail = t => { msg.textContent = t; msg.className = 'msg err'; };
+  const scale = () => stage.clientWidth / size.w;
+  const rtl = t => /^[^A-Za-z\u0590-\u08ff]*[\u0590-\u08ff]/.test(t);
+  const place = it => {
+    const k = scale(), s = it.el.style; s.left = it.x * k + 'px'; s.top = it.y * k + 'px';
+    if (it.img) { s.width = it.w * k + 'px'; s.height = it.h * k + 'px'; return; }
+    const t = it.el.firstChild.style; t.fontSize = it.size * k + 'px'; t.color = it.color; t.fontWeight = it.bold ? 700 : 400; it.el.firstChild.dir = rtl(it.text) ? 'rtl' : 'ltr';
+  };
+  const remove = it => { items = items.filter(x => x !== it); it.el.remove(); if (it.url) URL.revokeObjectURL(it.url); if (on === it) { on = null; tools(); } };
+  const tools = () => {
+    sel.hidden = !on; textSel.hidden = !on || !!on.img; if (!on || on.img) return;
+    textSel.querySelector('[data-bold]').setAttribute('aria-pressed', on.bold);
+    textSel.querySelectorAll('.sw').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === on.color));
+  };
+  const stopEdit = it => { if (!it.el.classList.contains('edit')) return; it.el.classList.remove('edit'); it.el.firstChild.contentEditable = 'false'; getSelection().removeAllRanges(); };
+  const select = it => {
+    if (on && on !== it) { const old = on; stopEdit(old); old.el.classList.remove('on'); if (!old.img && !old.text.trim()) { on = null; remove(old); } }
+    on = it; if (it) it.el.classList.add('on'); tools();
+  };
+  const edit = it => { select(it); it.el.classList.add('edit'); const t = it.el.firstChild; t.contentEditable = 'plaintext-only'; if (t.contentEditable !== 'plaintext-only') t.contentEditable = 'true'; t.focus(); const r = document.createRange(); r.selectNodeContents(t); r.collapse(false); getSelection().removeAllRanges(); getSelection().addRange(r); };
+  const drag = (it, e, grow) => {
+    if (e.button || (!grow && it.el.classList.contains('edit'))) return;
+    e.preventDefault(); e.stopPropagation(); const was = on === it; select(it);
+    const k = scale(), sx = e.clientX, sy = e.clientY, from = { ...it }, box = it.el.getBoundingClientRect(); let moved = false; it.el.setPointerCapture(e.pointerId);
+    const move = m => {
+      const dx = m.clientX - sx, dy = m.clientY - sy; if (!moved && Math.hypot(dx, dy) < 4) return; moved = true;
+      if (grow) { const f = Math.max((box.width + dx) / box.width, (box.height + dy) / box.height, .05); if (it.img) { it.w = Math.max(8, from.w * f); it.h = it.w * from.h / from.w; } else last.size = it.size = Math.min(200, Math.max(5, from.size * f)); }
+      else { it.x = Math.min(size.w - 8, Math.max(8 - box.width / k, from.x + dx / k)); it.y = Math.min(size.h - 8, Math.max(8 - box.height / k, from.y + dy / k)); }
+      place(it);
+    };
+    const up = () => { it.el.removeEventListener('pointermove', move); it.el.removeEventListener('pointerup', up); it.el.removeEventListener('pointercancel', up); if (!moved && !grow && !it.img && was) edit(it); };
+    it.el.addEventListener('pointermove', move); it.el.addEventListener('pointerup', up); it.el.addEventListener('pointercancel', up);
+  };
+  const build = it => {
+    const el = it.el = document.createElement('div'); el.className = 'it'; el.tabIndex = -1;
+    if (it.img) { const i = new Image(); i.src = it.url; i.alt = ''; el.append(i); }
+    else { const t = document.createElement('div'); t.className = 'tx'; t.textContent = it.text; t.spellcheck = false; t.setAttribute('aria-label', 'Text'); t.oninput = () => { it.text = t.innerText.replace(/\n$/, ''); t.dir = rtl(it.text) ? 'rtl' : 'ltr'; }; el.append(t); }
+    const g = document.createElement('div'); g.className = 'grip'; g.title = 'Drag to resize'; el.append(g);
+    g.onpointerdown = e => drag(it, e, true); el.onpointerdown = e => drag(it, e, false); el.onclick = e => e.stopPropagation(); el.ondblclick = () => it.img || edit(it);
+    items.push(it); stage.append(el); place(it);
+  };
+  const addText = (x, y) => { const it = { page: now, x, y, text: '', ...last }; build(it); edit(it); };
+  const addImage = async f => {
+    if (!size) return; const url = URL.createObjectURL(f), i = new Image(); i.src = url;
+    try { await i.decode(); } catch { URL.revokeObjectURL(url); return fail('This image cannot be opened. Use PNG or JPG.'); }
+    const w = Math.min(size.w * .35, size.h * .35 * i.naturalWidth / i.naturalHeight), h = w * i.naturalHeight / i.naturalWidth;
+    const it = { page: now, img: f, url, w, h, x: (size.w - w) / 2, y: (size.h - h) / 3 }; build(it); select(it); msg.textContent = '';
+  };
+  const show = async n => {
+    const mine = ++job; select(null);
+    if (!cache[n]) {
+      const fd = new FormData(); fd.append('file', file); fd.append('n', n);
+      const res = await fetch('/page', { method: 'POST', body: fd }), d = await res.json(); if (!res.ok) throw new Error(d.detail); cache[n] = d;
+    }
+    if (mine !== job) return; const d = cache[n]; now = n; size = d; pages = d.pages;
+    stage.querySelector(':scope > img')?.remove(); const i = new Image(); i.src = d.image; i.alt = `Page ${n}`; stage.style.aspectRatio = `${d.w} / ${d.h}`; stage.prepend(i);
+    items.forEach(it => { it.el.hidden = it.page !== n; if (it.page === n) place(it); });
+    nav.textContent = `${n} / ${pages}`; bar.querySelector('[data-go="-1"]').disabled = n === 1; bar.querySelector('[data-go="1"]').disabled = n === pages;
+  };
+  stage.onclick = e => { if (!size) return; const b = stage.getBoundingClientRect(), k = scale(); addText((e.clientX - b.left) / k, (e.clientY - b.top) / k - last.size * LINE / 2); };
+  bar.onpointerdown = e => { if (e.target.closest('.wsel')) e.preventDefault(); };   // keep the cursor in the text
+  bar.onclick = e => {
+    const b = e.target.closest('button'); if (!b || !size) return;
+    if (b.matches('.addt')) { select(null); addText(size.w * .3, size.h * .3); }
+    else if (b.matches('.addi')) pick.click();
+    else if (b.dataset.go) show(now + +b.dataset.go).catch(x => fail('Error: ' + x.message));
+    else if (!on) return;
+    else if ('del' in b.dataset) remove(on);
+    else { if (b.dataset.size) on.size = Math.min(200, Math.max(5, on.size + +b.dataset.size)); if ('bold' in b.dataset) on.bold = !on.bold; if (b.dataset.color) on.color = b.dataset.color; last = { size: on.size, color: on.color, bold: on.bold }; place(on); tools(); }
+  };
+  pick.onchange = () => { if (pick.files[0]) addImage(pick.files[0]); pick.value = ''; };
+  document.addEventListener('paste', e => { if (!panel.classList.contains('active') || !size) return; const f = [...e.clipboardData.files].find(x => x.type.startsWith('image/')); if (f) { e.preventDefault(); addImage(f); } });
+  document.addEventListener('keydown', e => {
+    if (!on || !panel.classList.contains('active')) return; const editing = on.el.classList.contains('edit');
+    if (e.key === 'Escape') return editing ? (stopEdit(on), on.text.trim() || select(null)) : select(null);
+    if (editing || e.target.closest?.('input,select')) return;
+    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(on); } else if (step) { e.preventDefault(); on.x += step[0]; on.y += step[1]; place(on); }
+  });
+  new ResizeObserver(() => size && items.forEach(it => it.page === now && place(it))).observe(stage);
+  // Text becomes a sharp picture (about 430 dpi), so what you see is what you get in any language
+  const drawText = it => {
+    const K = 6, px = it.size * K, pad = px * .3, c = document.createElement('canvas'), g = c.getContext('2d'), font = `${it.bold ? 700 : 400} ${px}px ${FONT}`, lines = it.text.split('\n'), right = rtl(it.text);
+    g.font = font; const w = Math.max(...lines.map(l => g.measureText(l).width)); c.width = Math.ceil(w + pad * 2); c.height = Math.ceil(lines.length * px * LINE + pad * 2);
+    g.font = font; g.fillStyle = it.color; g.direction = right ? 'rtl' : 'ltr'; g.textAlign = right ? 'right' : 'left'; const m = g.measureText('Hg'), base = (px * LINE - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;
+    lines.forEach((l, i) => g.fillText(l, right ? c.width - pad : pad, pad + i * px * LINE + base));
+    return new Promise(r => c.toBlob(b => r({ blob: b, x: it.x - pad / K, y: it.y - pad / K, w: c.width / K, h: c.height / K }), 'image/png'));
+  };
+  return {
+    clear() { job++; [...items].forEach(remove); select(null); stage.innerHTML = ''; size = null; cache = {}; pages = 0; nav.textContent = ''; },
+    async open(f) { this.clear(); file = f; await show(1); return pages; },
+    addImage,
+    async fill(fd) {
+      select(null); const list = [];
+      for (const it of items) { const p = it.img ? { blob: it.img, x: it.x, y: it.y, w: it.w, h: it.h } : await drawText(it); list.push({ page: it.page, x: p.x, y: p.y, w: p.w, h: p.h }); fd.append('images', p.blob, 'item'); }
+      fd.append('items', JSON.stringify(list)); return list.length;
+    },
+  };
+}
+
 document.querySelectorAll('.panel').forEach(panel => {
   const tool = panel.dataset.tool, drop = panel.querySelector('.drop'), input = panel.querySelector('input[type=file]');
   const list = panel.querySelector('.files'), go = panel.querySelector('.go'), msg = panel.querySelector('.msg');
@@ -374,10 +538,16 @@ document.querySelectorAll('.panel').forEach(panel => {
   if (picker) picker.setPages(0);
   let files = [];
 
-  const viewer = rotateViewer(panel);
+  const viewer = rotateViewer(panel), writer = writeViewer(panel);
 
   // Ask the server for the page count, then fill the dropdowns / preview
   const loadPages = async () => {
+    if (writer) {
+      if (!files.length) return writer.clear();
+      try { const n = await writer.open(files[0]); list.querySelector('.size').textContent += `, ${n} ${n === 1 ? 'page' : 'pages'}`; }
+      catch (e) { files = []; render(); writer.clear(); msg.textContent = 'Error: ' + e.message; msg.className = 'msg err'; }
+      return;
+    }
     if (viewer) {
       if (!files.length) return viewer.clear();
       viewer.loading();
@@ -427,7 +597,10 @@ document.querySelectorAll('.panel').forEach(panel => {
     });
   };
   const add = fl => {
+    const pic = writer && files.length && [...fl].find(f => f.type.startsWith('image/'));
+    if (pic) return writer.addImage(pic);
     const pdfs = [...fl].filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+    if (!pdfs.length) return;
     files = multi ? files.concat(pdfs) : pdfs.slice(0, 1);
     render(); msg.textContent = ''; msg.className = 'msg';
     loadPages();
@@ -452,6 +625,7 @@ document.querySelectorAll('.panel').forEach(panel => {
       if (!v.split(',').some(a => a !== '0')) { msg.textContent = 'No pages rotated yet.'; msg.classList.add('err'); return; }
       fd.append('rotations', v);
     }
+    if (writer && !await writer.fill(fd)) { msg.textContent = 'Nothing added yet. Click on the page and type.'; msg.classList.add('err'); return; }
     const lvl = panel.querySelector('[name=level]:checked');
     if (lvl) fd.append('level', lvl.value);
     go.disabled = true; msg.textContent = 'Processing...'; msg.classList.add('busy');
@@ -460,7 +634,7 @@ document.querySelectorAll('.panel').forEach(panel => {
       if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.detail || res.statusText); }
       const blob = await res.blob();
       msg.className = 'msg ok';
-      const name = (res.headers.get('Content-Disposition') || '').match(/filename="(.+)"/)?.[1] || 'output';
+      const name = decodeURIComponent((res.headers.get('Content-Disposition') || '').match(/filename\*=UTF-8''(.+)/)?.[1] || 'output.pdf');
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
       URL.revokeObjectURL(a.href);
       if (tool === 'compress') {

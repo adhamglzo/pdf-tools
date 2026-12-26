@@ -1,6 +1,6 @@
 # PDF Tools (local)
 
-An iLovePDF-style site that runs on this laptop only. Merge, Split, Compress, Rotate.
+An iLovePDF-style site that runs on this laptop only. Merge, Split, Compress, Rotate, Write (add text and images on top of a page).
 
 ## Setup (once)
 ```bash
@@ -24,5 +24,5 @@ uvicorn main:app --reload
 ```
 
 ## Structure
-- `main.py` — FastAPI backend (`/merge`, `/split`, `/compress`, `/rotate`, `/pages`, `/thumbs`)
+- `main.py` — FastAPI backend (`/merge`, `/split`, `/compress`, `/rotate`, `/write`, `/page`, `/pages`, `/thumbs`)
 - `static/index.html` — UI (plain HTML + JS)

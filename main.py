@@ -1,17 +1,20 @@
-"""Local PDF tools (merge / split / compress / rotate). Run: uvicorn main:app --reload"""
+"""Local PDF tools (merge / split / compress / rotate / write). Run: uvicorn main:app --reload"""
 import base64
 import glob
 import io
+import json
 import shutil
 import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+from urllib.parse import quote
 
 import pikepdf
 import pypdfium2 as pdfium
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
+from PIL import Image, ImageOps
 from pypdf import PdfReader, PdfWriter
 
 app = FastAPI(title="PDF Tools")
@@ -23,7 +26,7 @@ def send(data: bytes, filename: str, media: str = "application/pdf"):
     return StreamingResponse(
         io.BytesIO(data),
         media_type=media,
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{quote(filename)}"},
     )
 
 
@@ -132,6 +135,90 @@ async def rotate(file: UploadFile = File(...), rotations: str = Form(...)):
     writer.write(out)
     stem = Path(file.filename or "file").stem
     return send(out.getvalue(), f"{stem}_rotated.pdf")
+
+
+PAGE_WIDTH = 1500   # px, page picture for the Write tool
+
+
+@app.post("/page")
+async def page_image(file: UploadFile = File(...), n: int = Form(1)):
+    """One page as a picture, plus its size in points, for the Write tool."""
+    try:
+        pdf = pdfium.PdfDocument(await file.read())
+    except Exception:
+        raise HTTPException(400, "This PDF cannot be read (corrupted or password-protected).")
+    if not 1 <= n <= len(pdf):
+        raise HTTPException(400, "That page does not exist.")
+    page = pdf[n - 1]
+    w, h = page.get_size()
+    img = page.render(scale=PAGE_WIDTH / max(w, h * 0.7)).to_pil().convert("RGB")
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=88)
+    return {"pages": len(pdf), "w": w, "h": h, "image": "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()}
+
+
+def image_object(pdf, data: bytes):
+    """A picture as a PDF image. See-through parts stay see-through."""
+    try:
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
+        img.load()
+    except Exception:
+        raise HTTPException(400, "One of the images cannot be read. Use PNG or JPG.")
+    clear = img.mode in ("RGBA", "LA", "PA") or "transparency" in img.info
+    img = img.convert("RGBA" if clear else "RGB")
+    size = dict(Type=pikepdf.Name.XObject, Subtype=pikepdf.Name.Image, Width=img.width, Height=img.height, BitsPerComponent=8)
+    if not clear:
+        buf = io.BytesIO()
+        img.save(buf, "JPEG", quality=92)
+        return pdf.make_stream(buf.getvalue(), ColorSpace=pikepdf.Name.DeviceRGB, Filter=pikepdf.Name.DCTDecode, **size)
+    mask = pdf.make_stream(img.getchannel("A").tobytes(), ColorSpace=pikepdf.Name.DeviceGray, **size)
+    return pdf.make_stream(img.convert("RGB").tobytes(), ColorSpace=pikepdf.Name.DeviceRGB, SMask=mask, **size)
+
+
+def placement(page, x, y, w, h):
+    """PDF matrix for a box measured in points from the top left of the page as it is SEEN (crop and rotation included)."""
+    m, c = [[float(v) for v in box] for box in (page.mediabox, page.cropbox)]
+    x0, y0 = max(min(m[0], m[2]), min(c[0], c[2])), max(min(m[1], m[3]), min(c[1], c[3]))
+    x1, y1 = min(max(m[0], m[2]), max(c[0], c[2])), min(max(m[1], m[3]), max(c[1], c[3]))
+    turn = int(page.rotation) % 360 if hasattr(page, "rotation") else 0
+    spot = {0: lambda a, b: (x0 + a, y1 - b), 90: lambda a, b: (x0 + b, y0 + a),
+            180: lambda a, b: (x1 - a, y0 + b), 270: lambda a, b: (x1 - b, y1 - a)}[turn]
+    (ox, oy), (rx, ry), (ux, uy) = spot(x, y + h), spot(x + w, y + h), spot(x, y)
+    return rx - ox, ry - oy, ux - ox, uy - oy, ox, oy
+
+
+@app.post("/write")
+async def write(file: UploadFile = File(...), items: str = Form(...), images: list[UploadFile] = File(...)):
+    """Put pictures (typed text arrives as a picture too) on top of the pages."""
+    try:
+        boxes = [(int(i["page"]), *(float(i[k]) for k in "xywh")) for i in json.loads(items)]
+    except (ValueError, KeyError, TypeError):
+        raise HTTPException(400, "The items could not be read.")
+    if len(boxes) != len(images):
+        raise HTTPException(400, "Items and images do not match.")
+    try:
+        pdf = pikepdf.open(io.BytesIO(await file.read()))
+    except pikepdf.PdfError:
+        raise HTTPException(400, "This PDF cannot be read (corrupted or password-protected).")
+    with pdf:
+        if "/AcroForm" in pdf.Root:     # form fields are drawn above the page and would hide what was added
+            pdf.generate_appearance_streams()
+            pdf.flatten_annotations()
+        wrapped = set()
+        for (n, x, y, w, h), upload in zip(boxes, images):
+            if not (1 <= n <= len(pdf.pages) and w > 0 and h > 0):
+                raise HTTPException(400, "An item is outside the document.")
+            page = pdf.pages[n - 1]
+            if n not in wrapped:        # keep the page's own drawing settings away from what we add
+                page.contents_add(b"q", prepend=True)
+                page.contents_add(b"Q")
+                wrapped.add(n)
+            name = page.add_resource(image_object(pdf, await upload.read()), pikepdf.Name.XObject)
+            matrix = " ".join(f"{v:.4f}" for v in placement(page, x, y, w, h))
+            page.contents_add(f"q {matrix} cm {name} Do Q".encode())
+        out = io.BytesIO()
+        pdf.save(out)
+    return send(out.getvalue(), f"{Path(file.filename or 'file').stem}_edited.pdf")
 
 
 def find_ghostscript() -> str | None:
