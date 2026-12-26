@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Tools</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231f5e4a'/%3E%3Cpath d='M8 5h5l4 4v10H8zM13 5v4h4' fill='none' stroke='%23eafff6' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme:dark; --bg:#0b1f19; --side:#0e2720; --card:#123128; --raise:#183c31; --line:#21493c; --text:#eafff6; --muted:#9cc4b5; --accent:#1f5e4a; --accent2:#287a60; --glow:#4fc39a; --paper:#dcebe3; --err:#f08ca0; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; font:15px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif; background:var(--bg); color:var(--text); display:grid; grid-template-columns:270px minmax(0,1fr); }
+  button, select, input { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:2px solid var(--glow); outline-offset:2px; }
+  ::selection { background:var(--accent2); }
+  .i { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* Sidebar */
+  .side { background:var(--side); border-right:1px solid var(--line); padding:28px 16px 20px; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; }
+  .brand { display:flex; align-items:center; gap:10px; margin:0 10px 28px; font:650 21px "Segoe UI Variable Display","Segoe UI",sans-serif; letter-spacing:-.01em; }
+  .brand .i { width:26px; height:26px; color:var(--glow); }
+  .tabs { display:grid; gap:6px; }
+  .tab { display:flex; align-items:center; gap:13px; padding:10px; background:none; border:1px solid transparent; border-radius:12px; text-align:left; }
+  .tab b, .tab small { display:block; }
+  .tab b { font-weight:600; }
+  .tab small { color:var(--muted); font-size:13px; }
+  .ti { width:42px; height:42px; border-radius:10px; display:grid; place-items:center; background:var(--card); color:var(--muted); }
+  .ti .i { width:23px; height:23px; }
+  .tab:hover { background:var(--card); }
+  .tab.active { background:var(--raise); border-color:var(--line); }
+  .tab.active .ti { background:var(--accent); color:var(--text); }
+  .local { margin:auto 10px 0; display:flex; gap:10px; color:var(--muted); font-size:13px; }
+  .local .i { width:18px; height:18px; color:var(--glow); margin-top:1px; }
+
+  /* Workspace */
+  main { padding:52px 40px; }
+  .panel { display:none; max-width:760px; margin:0 auto; }
+  .panel.active { display:block; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:22px; }
+  h2 { margin:0; font:650 32px/1.15 "Segoe UI Variable Display","Segoe UI",sans-serif; letter-spacing:-.02em; }
+  .hint { color:var(--muted); margin:6px 0 0; }
+  input[type=file] { display:none; }
+  .drop { width:100%; display:flex; flex-direction:column; align-items:center; gap:18px; padding:48px 20px 44px; background:var(--card); border:1.5px dashed #356b59; border-radius:18px; transition:background .15s, border-color .15s; }
+  .drop:hover, .drop.over { background:var(--raise); border-color:var(--glow); }
+  .drop strong, .drop small { display:block; }
+  .drop strong { font-size:19px; font-weight:600; }
+  .drop small { color:var(--muted); font-size:14px; margin-top:2px; }
+  .again { display:none; align-items:center; gap:8px; }
+  .has .drop { padding:13px; }
+  .has .art, .has .dt { display:none; }
+  .has .again { display:flex; }
+  .art { width:200px; overflow:visible; }
+  .paper { fill:var(--paper); }
+  .fold { fill:#a9c9ba; }
+  .ln { fill:none; stroke:#8fb3a3; stroke-width:3; stroke-linecap:round; }
+  .cut { stroke:var(--glow); stroke-width:2; stroke-dasharray:5 5; }
+  .mk { fill:none; stroke:var(--glow); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+  .art g g, .a1, .a2, .a3 { transition:translate .25s ease, rotate .25s ease; }
+  #tool-merge .a1 .paper, #tool-merge .a2 .paper { fill:#a9c9ba; }
+  #tool-merge .drop:hover .a1, #tool-merge .drop.over .a1 { translate:10px 0; }
+  #tool-merge .drop:hover .a2, #tool-merge .drop.over .a2 { translate:-10px 0; }
+  #tool-split .drop:hover .a1, #tool-split .drop.over .a1 { translate:-8px 0; }
+  #tool-split .drop:hover .a2, #tool-split .drop.over .a2 { translate:8px 0; }
+
+  /* Files */
+  .files { list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px; }
+  .files li { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  .n { width:20px; text-align:center; color:var(--muted); font-weight:600; font-variant-numeric:tabular-nums; }
+  .ft { color:var(--glow); display:grid; }
+  .ft .i { width:26px; height:26px; }
+  .meta { flex:1; min-width:0; }
+  .name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .size { color:var(--muted); font-size:13px; }
+  .ib { width:34px; height:34px; display:grid; place-items:center; background:none; border:0; border-radius:8px; color:var(--muted); }
+  .ib .i { width:18px; height:18px; }
+  .ib:hover:not(:disabled) { background:var(--raise); color:var(--text); }
+  .ib:disabled { opacity:.3; cursor:default; }
+
+  /* Options */
+  fieldset { border:0; padding:0; margin:24px 0 0; min-width:0; }
+  legend { padding:0; margin-bottom:10px; font-weight:600; }
+  .opts { display:grid; gap:10px; }
+  .three { grid-template-columns:repeat(3,1fr); }
+  .two { grid-template-columns:repeat(2,1fr); }
+  .opt { position:relative; display:flex; gap:12px; align-items:center; padding:13px 14px; background:var(--card); border:1px solid var(--line); border-radius:12px; cursor:pointer; }
+  .opt input { position:absolute; opacity:0; }
+  .opt .i { color:var(--muted); width:23px; height:23px; }
+  .opt b, .opt small { display:block; }
+  .opt b { font-weight:600; }
+  .opt small { color:var(--muted); font-size:13px; }
+  .opt:hover { background:var(--raise); }
+  .opt:has(:checked) { background:var(--raise); border-color:var(--glow); }
+  .opt:has(:checked) .i { color:var(--glow); }
+  .opt:has(:focus-visible) { outline:2px solid var(--glow); outline-offset:2px; }
+  fieldset:disabled .opt { opacity:.5; cursor:not-allowed; }
+  select { padding:9px 10px; border-radius:9px; border:1px solid var(--line); background:var(--card); }
+  .rows, .addrow, .every { display:none; margin-top:12px; }
+  .custom .rows, .every.rangebox .every { display:block; }
+  .rangebox.every { display:block; margin:0; }
+  .custom .addrow { display:inline-flex; }
+  .row { display:flex; align-items:center; gap:10px; margin-bottom:8px; color:var(--muted); }
+  .row select { flex:1; color:var(--text); }
+  .addrow { align-items:center; gap:8px; margin-top:2px; background:none; border:1px solid var(--line); border-radius:9px; padding:8px 14px 8px 10px; }
+  .addrow:hover { background:var(--raise); }
+  .every select { margin:0 6px; }
+
+  /* Rotate */
+  .rotbar { display:none; gap:8px; }
+  .rotbar.show { display:flex; }
+  .ico { width:42px; height:42px; display:grid; place-items:center; padding:0; border-radius:50%; border:1px solid var(--line); background:var(--accent); }
+  .ico:hover { background:var(--accent2); }
+  .ico.reset { background:none; color:var(--muted); }
+  .ico.sm { width:30px; height:30px; background:none; color:var(--muted); border-color:transparent; }
+  .ico.sm:hover { background:var(--accent); color:var(--text); }
+  .ico.sm .i { width:16px; height:16px; }
+  .thumbs { display:grid; grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); gap:12px; max-height:56vh; overflow-y:auto; margin-top:14px; scrollbar-color:var(--line) transparent; }
+  .thumb { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 8px 8px; }
+  .thumb.changed { border-color:var(--glow); }
+  .imgwrap { height:140px; display:grid; place-items:center; overflow:hidden; }
+  .imgwrap img { max-width:120px; max-height:120px; background:#fff; transition:transform .3s; box-shadow:0 3px 10px #0007; }
+  .tbar { display:flex; align-items:center; justify-content:space-between; margin-top:6px; color:var(--muted); font-size:13px; }
+  .loading { grid-column:1/-1; color:var(--muted); text-align:center; padding:18px; }
+
+  .go { width:100%; display:flex; justify-content:center; align-items:center; gap:10px; margin-top:24px; padding:14px; background:var(--accent2); border:1px solid var(--glow); border-radius:12px; font-size:16px; font-weight:600; }
+  .go:hover { background:#2f8b6e; }
+  .go:disabled { opacity:.55; cursor:wait; }
+  .panel:not(.has) .go { background:var(--card); border-color:var(--line); color:var(--muted); }
+  .msg { margin-top:14px; min-height:22px; text-align:center; color:var(--muted); }
+  .msg.ok { color:var(--glow); }
+  .msg.err { color:var(--err); }
+
+  @media (max-width:820px) {
+    body { display:block; }
+    .side { position:static; height:auto; padding:18px 14px 12px; border-right:0; border-bottom:1px solid var(--line); }
+    .brand { margin:0 4px 14px; }
+    .tabs { grid-template-columns:repeat(4,1fr); }
+    .tab { flex-direction:column; gap:6px; padding:8px 2px; text-align:center; font-size:14px; }
+    .tab small { display:none; }
+    .local { margin:12px 4px 0; }
+    main { padding:26px 16px 40px; }
+    h2 { font-size:26px; }
+  }
+  @media (max-width:560px) { .two, .three { grid-template-columns:1fr; } .drop { padding:32px 16px; } }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-merge" viewBox="0 0 24 24"><path d="M5 3h5l3 3v5M5 3v8M19 21h-9a1 1 0 0 1-1-1v-3M19 21V11l-3-3"/><path d="M3 14h9M9.5 11.5 12 14l-2.5 2.5"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><path d="M5 9V4a1 1 0 0 1 1-1h8l5 5v1M5 15v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/><path d="M14 3v5h5M2.5 12h3M8.5 12h3M14.5 12h3M20.5 12h1"/></symbol>
+  <symbol id="i-compress" viewBox="0 0 24 24"><path d="M12 2.5v6M9 6l3 3 3-3M12 21.5v-6M9 18l3-3 3 3M4 12h16"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><rect x="8" y="9" width="8" height="11" rx="1"/><path d="M4 11a8 8 0 0 1 14-5M18.5 2.5V6.5h-4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.5 9A8 8 0 1 1 4 13"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M20 4v5h-5"/><path d="M19.5 9A8 8 0 1 0 20 13"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-pages" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-range" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+  <symbol id="i-every" viewBox="0 0 24 24"><path d="m12 3 9 4.5-9 4.5-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></symbol>
+  <symbol id="i-feather" viewBox="0 0 24 24"><path d="M20 4c-6-1-13 3-13 11v2h2c8 0 12-7 11-13Z"/><path d="M4 20 15 9"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-3"/><rect x="7" y="14" width="10" height="7"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+</svg>
+<aside class="side">
+  <h1 class="brand"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>PDF Tools</h1>
+  <nav class="tabs" aria-label="Tools">
+    <button type="button" class="tab active" data-tool="merge"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-merge"/></svg></span><span><b>Merge</b><small>Join files into one</small></span></button>
+    <button type="button" class="tab" data-tool="split"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-split"/></svg></span><span><b>Split</b><small>Break into parts</small></span></button>
+    <button type="button" class="tab" data-tool="compress"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-compress"/></svg></span><span><b>Compress</b><small>Make it smaller</small></span></button>
+    <button type="button" class="tab" data-tool="rotate"><span class="ti"><svg class="i" aria-hidden="true"><use href="#i-rotate"/></svg></span><span><b>Rotate</b><small>Turn pages around</small></span></button>
+  </nav>
+  <div class="local"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Runs locally. Your files never leave this laptop.</span></div>
+</aside>
+
+<main>
+  <section class="panel active" id="tool-merge" data-tool="merge">
+    <div class="head"><div><h2>Merge PDFs</h2><p class="hint">Files are joined from top to bottom. Use the arrows to reorder.</p></div></div>
+    <button type="button" class="drop" data-multi="1">
+      <svg class="art" viewBox="0 0 160 90" aria-hidden="true"><g transform="translate(34 14) rotate(-9 22 29)" class="a1"><path class="paper" d="M0 3a3 3 0 0 1 3-3h29l12 12v43a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z"/><path class="fold" d="M32 0v12h12Z"/><path class="ln" d="M8 23h28M8 32h28M8 41h18"/></g><g transform="translate(82 14) rotate(9 22 29)" class="a2"><path class="paper" d="M0 3a3 3 0 0 1 3-3h29l12 12v43a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z"/><path class="fold" d="M32 0v12h12Z"/><path class="ln" d="M8 23h28M8 32h28M8 41h18"/></g><g transform="translate(58 10) " class=""><path class="paper" d="M0 3a3 3 0 0 1 3-3h29l12 12v43a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z"/><path class="fold" d="M32 0v12h12Z"/><path class="ln" d="M8 23h28M8 32h28M8 41h18"/></g></svg>
+      <span class="dt"><strong>Choose PDFs</strong><small>or drag them here</small></span>
+      <span class="again"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add more PDFs</span>
+    </button>
+    <input type="file" accept="application/pdf" multiple>
+    <ul class="files"></ul>
+    <button type="button" class="go"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Merge and download</button>
+    <div class="msg" role="status"></div>
+  </section>
+
+  <section class="panel" id="tool-split" data-tool="split">
+    <div class="head"><div><h2>Split a PDF</h2><p class="hint">You get a ZIP with one PDF for each part.</p></div></div>
+    <button type="button" class="drop">
+      <svg class="art" viewBox="0 0 160 90" aria-hidden="true"><g transform="translate(28 16) " class="a1"><path class="paper" d="M0 3a3 3 0 0 1 3-3h29l12 12v43a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z"/><path class="fold" d="M32 0v12h12Z"/><path class="ln" d="M8 23h28M8 32h28M8 41h18"/></g><g transform="translate(88 16) " class="a2"><path class="paper" d="M0 3a3 3 0 0 1 3-3h29l12 12v43a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z"/><path class="fold" d="M32 0v12h12Z"/><path class="ln" d="M8 23h28M8 32h28M8 41h18"/></g><path class="cut" d="M80 8v74"/></svg>
+      <span class="dt"><strong>Choose a PDF</strong><small>or drag it here</small></span>
+      <span class="again"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Choose a different PDF</span>
+    </button>
+    <input type="file" accept="application/pdf">
+    <ul class="files"></ul>
+    <div class="rangebox">
+      <fieldset class="modes"><legend>How to split</legend><div class="opts three">
+        <label class="opt"><input type="radio" name="mode" value="all" checked><svg class="i" aria-hidden="true"><use href="#i-pages"/></svg><span><b>Every page</b><small>One file per page</small></span></label>
+        <label class="opt"><input type="radio" name="mode" value="custom"><svg class="i" aria-hidden="true"><use href="#i-range"/></svg><span><b>Custom ranges</b><small>Pick from and to</small></span></label>
+        <label class="opt"><input type="radio" name="mode" value="every"><svg class="i" aria-hidden="true"><use href="#i-every"/></svg><span><b>Every N pages</b><small>Equal-sized files</small></span></label>
+      </div></fieldset>
+      <div class="rows"></div>
+      <button type="button" class="addrow"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add range</button>
+      <div class="every">Every <select class="everyN" aria-label="Pages per file"></select> pages per file</div>
+    </div>
+    <button type="button" class="go"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Split and download</button>
+    <div class="msg" role="status"></div>
+  </section>
+
+  <section class="panel" id="tool-compress" data-tool="compress">
+    <div class="head"><div><h2>Compress a PDF</h2><p class="hint">Stronger means a smaller file, but blurrier images.</p></div></div>
+    <button type="button" class="drop">
+      <svg class="art" viewBox="0 0 160 90" aria-hidden="true"><g transform="translate(58 16) " class=""><path class="paper" d="M0 3a3 3 0 0 1 3-3h29l12 12v43a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z"/><path class="fold" d="M32 0v12h12Z"/><path class="ln" d="M8 23h28M8 32h28M8 41h18"/></g><path class="mk" d="M26 45h20M40 38l7 7-7 7M134 45h-20M120 38l-7 7 7 7"/></svg>
+      <span class="dt"><strong>Choose a PDF</strong><small>or drag it here</small></span>
+      <span class="again"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Choose a different PDF</span>
+    </button>
+    <input type="file" accept="application/pdf">
+    <ul class="files"></ul>
+    <fieldset><legend>How much to compress</legend><div class="opts two">
+        <label class="opt"><input type="radio" name="level" value="light"><svg class="i" aria-hidden="true"><use href="#i-feather"/></svg><span><b>Light</b><small>Original image quality</small></span></label>
+        <label class="opt"><input type="radio" name="level" value="low"><svg class="i" aria-hidden="true"><use href="#i-print"/></svg><span><b>Low</b><small>300 dpi, good for print</small></span></label>
+        <label class="opt"><input type="radio" name="level" value="medium" checked><svg class="i" aria-hidden="true"><use href="#i-screen"/></svg><span><b>Medium</b><small>150 dpi, recommended</small></span></label>
+        <label class="opt"><input type="radio" name="level" value="high"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span><b>Strong</b><small>72 dpi, smallest file</small></span></label>
+      </div></fieldset>
+    <button type="button" class="go"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Compress and download</button>
+    <div class="msg" role="status"></div>
+  </section>
+
+  <section class="panel" id="tool-rotate" data-tool="rotate">
+    <div class="head"><div><h2>Rotate pages</h2><p class="hint">Turn single pages, or all of them at once.</p></div><div class="rotbar">
+      <button type="button" class="ico" data-d="-90" title="Rotate all left"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button>
+      <button type="button" class="ico" data-d="90" title="Rotate all right"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button>
+      <button type="button" class="ico reset" title="Reset all"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg></button>
+    </div></div>
+    <button type="button" class="drop">
+      <svg class="art" viewBox="0 0 160 90" aria-hidden="true"><g transform="translate(58 16) rotate(14 22 29)" class="a3"><path class="paper" d="M0 3a3 3 0 0 1 3-3h29l12 12v43a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3Z"/><path class="fold" d="M32 0v12h12Z"/><path class="ln" d="M8 23h28M8 32h28M8 41h18"/></g><path class="mk" d="M34 58a48 48 0 0 1 14-41M126 32a48 48 0 0 1-14 41M39 17l10-1 1 10M121 73l-10 1-1-10"/></svg>
+      <span class="dt"><strong>Choose a PDF</strong><small>or drag it here</small></span>
+      <span class="again"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Choose a different PDF</span>
+    </button>
+    <input type="file" accept="application/pdf">
+    <ul class="files"></ul>
+    <div class="thumbs"></div>
+    <button type="button" class="go"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg>Rotate and download</button>
+    <div class="msg" role="status"></div>
+  </section>
+</main>
+
+<script>
+const kb = n => n > 1048576 ? (n/1048576).toFixed(2)+' MB' : (n/1024).toFixed(0)+' KB';
+
+// Icon helper: every icon is a <symbol> in the sprite at the top of the page
+const icon = id => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+const openTool = name => {
+  const tab = document.querySelector(`.tab[data-tool="${name}"]`); if (!tab) return;
+  document.querySelectorAll('.tab').forEach(e => { e.classList.toggle('active', e === tab); e.setAttribute('aria-pressed', e === tab); });
+  document.querySelectorAll('.panel').forEach(e => e.classList.toggle('active', e.id === 'tool-' + name));
+};
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  openTool(t.dataset.tool);
+  history.replaceState(null, '', '#' + t.dataset.tool);
+});
+openTool(location.hash.slice(1));  // /#split opens Split directly
+
+// A PDF dropped outside the panel must not replace the page
+['dragover', 'drop'].forEach(ev => window.addEventListener(ev, e => e.preventDefault()));
+
+// Page range dropdowns: filled from the PDF page count, so the user cannot pick an invalid page
+function rangePicker(box) {
+  if (!box) return null;
+  const modes = box.querySelector('.modes'), rows = box.querySelector('.rows');
+  const addBtn = box.querySelector('.addrow'), everyN = box.querySelector('.everyN');
+  let total = 0;
+  const mode = () => box.querySelector('[name=mode]:checked').value;
+  const opts = (sel, from, to, pick) => {
+    sel.innerHTML = '';
+    for (let i = from; i <= to; i++) sel.add(new Option(i, i, false, i === pick));
+  };
+  const addRow = () => {
+    if (!total) return;
+    const row = document.createElement('div'); row.className = 'row';
+    row.innerHTML = 'Page <select class="a"></select> to <select class="b"></select>';
+    const a = row.querySelector('.a'), b = row.querySelector('.b');
+    opts(a, 1, total, 1); opts(b, 1, total, total);
+    // "to" cannot be lower than "from"
+    a.onchange = () => { const keep = Math.max(+a.value, +b.value); opts(b, +a.value, total, keep); };
+    if (rows.children.length) {
+      const x = document.createElement('button'); x.type = 'button'; x.title = 'Remove range'; x.className = 'ib'; x.innerHTML = icon('x');
+      x.onclick = () => row.remove(); row.appendChild(x);
+    }
+    rows.appendChild(row);
+  };
+  const refreshMode = () => {
+    box.classList.toggle('custom', mode() === 'custom' && total > 0);
+    box.classList.toggle('every', mode() === 'every' && total > 0);
+  };
+  modes.onchange = refreshMode;
+  addBtn.onclick = addRow;
+  return {
+    setPages(n) {
+      total = n; rows.innerHTML = '';
+      if (n) addRow();
+      if (everyN) opts(everyN, 1, Math.max(1, n), Math.min(2, n));
+      modes.disabled = !n;
+      refreshMode();
+    },
+    value() {
+      if (mode() === 'custom')
+        return [...rows.querySelectorAll('.row')].map(r => {
+          const a = r.querySelector('.a').value, b = r.querySelector('.b').value;
+          return a === b ? a : `${a}-${b}`;
+        }).join(',');
+      if (mode() === 'every') {
+        const n = +everyN.value, parts = [];
+        for (let s = 1; s <= total; s += n) parts.push(`${s}-${Math.min(s + n - 1, total)}`);
+        return parts.join(',');
+      }
+      return '';  // all pages
+    },
+  };
+}
+
+// Rotate preview: a thumbnail per page + rotate icons
+function rotateViewer(panel) {
+  const grid = panel.querySelector('.thumbs'), bar = panel.querySelector('.rotbar');
+  if (!grid) return null;
+  let rot = [];  // cumulative degrees per page (can go negative, keeps the animation smooth)
+  const apply = i => {
+    const card = grid.querySelectorAll('.thumb')[i]; if (!card) return;
+    card.querySelector('img').style.transform = `rotate(${rot[i]}deg)`;
+    card.classList.toggle('changed', ((rot[i] % 360) + 360) % 360 !== 0);
+  };
+  bar.querySelectorAll('.ico[data-d]').forEach(b => b.onclick = () => {
+    rot = rot.map(r => r + +b.dataset.d); rot.forEach((_, i) => apply(i));
+  });
+  bar.querySelector('.reset').onclick = () => { rot = rot.map(() => 0); rot.forEach((_, i) => apply(i)); };
+  return {
+    clear() { grid.innerHTML = ''; bar.classList.remove('show'); rot = []; },
+    loading() { this.clear(); grid.innerHTML = '<div class="loading">Loading preview...</div>'; },
+    show(total, thumbs) {
+      grid.innerHTML = ''; rot = Array(total).fill(0);
+      thumbs.forEach((src, i) => {
+        const card = document.createElement('div'); card.className = 'thumb';
+        card.innerHTML = `<div class="imgwrap"><img src="${src}" alt="Page ${i + 1}"></div>
+          <div class="tbar"><button type="button" class="ico sm" title="Rotate left">${icon('left')}</button><span>${i + 1}</span>
+          <button type="button" class="ico sm" title="Rotate right">${icon('right')}</button></div>`;
+        const [l, r] = card.querySelectorAll('.ico');
+        l.onclick = () => { rot[i] -= 90; apply(i); };
+        r.onclick = () => { rot[i] += 90; apply(i); };
+        grid.appendChild(card);
+      });
+      if (total > thumbs.length) grid.insertAdjacentHTML('beforeend',
+        `<div class="loading">+${total - thumbs.length} more pages (not previewed, but rotate-all still applies)</div>`);
+      bar.classList.add('show');
+    },
+    value() { return rot.map(r => ((r % 360) + 360) % 360).join(','); },
+  };
+}
+
+document.querySelectorAll('.panel').forEach(panel => {
+  const tool = panel.dataset.tool, drop = panel.querySelector('.drop'), input = panel.querySelector('input[type=file]');
+  const list = panel.querySelector('.files'), go = panel.querySelector('.go'), msg = panel.querySelector('.msg');
+  const multi = !!drop.dataset.multi;
+  const picker = rangePicker(panel.querySelector('.rangebox'));
+  if (picker) picker.setPages(0);
+  let files = [];
+
+  const viewer = rotateViewer(panel);
+
+  // Ask the server for the page count, then fill the dropdowns / preview
+  const loadPages = async () => {
+    if (viewer) {
+      if (!files.length) return viewer.clear();
+      viewer.loading();
+      const fd = new FormData(); fd.append('file', files[0]);
+      try {
+        const res = await fetch('/thumbs', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail);
+        viewer.show(data.pages, data.thumbs);
+        list.querySelector('.size').textContent += ` · ${data.pages} ${data.pages === 1 ? 'page' : 'pages'}`;
+      } catch (e) { viewer.clear(); msg.textContent = 'Error: ' + e.message; msg.className = 'msg err'; }
+      return;
+    }
+    if (!picker) return;
+    picker.setPages(0);
+    if (!files.length) return;
+    const fd = new FormData(); fd.append('file', files[0]);
+    try {
+      const res = await fetch('/pages', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail);
+      picker.setPages(data.pages);
+      list.querySelector('.size').textContent += ` · ${data.pages} ${data.pages === 1 ? 'page' : 'pages'}`;
+    } catch (e) { msg.textContent = 'Error: ' + e.message; msg.className = 'msg err'; }
+  };
+
+  const render = () => {
+    list.innerHTML = '';
+    panel.classList.toggle('has', files.length > 0);
+    files.forEach((f, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `${multi ? `<b class="n">${i + 1}</b>` : ''}<span class="ft">${icon('file')}</span><div class="meta"><div class="name"></div><div class="size">${kb(f.size)}</div></div>`;
+      li.querySelector('.name').textContent = li.querySelector('.name').title = f.name;
+      if (multi) {
+        [['up', 'Move up', -1], ['down', 'Move down', 1]].forEach(([ic, label, d]) => {
+          const j = i + d, b = document.createElement('button');
+          b.type = 'button'; b.className = 'ib'; b.title = label; b.innerHTML = icon(ic);
+          b.disabled = j < 0 || j >= files.length;
+          b.onclick = () => { [files[i], files[j]] = [files[j], files[i]]; render(); };
+          li.appendChild(b);
+        });
+      }
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'ib'; x.title = 'Remove file'; x.innerHTML = icon('x');
+      x.onclick = () => { files.splice(i, 1); render(); loadPages(); };
+      li.appendChild(x);
+      list.appendChild(li);
+    });
+  };
+  const add = fl => {
+    const pdfs = [...fl].filter(f => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'));
+    files = multi ? files.concat(pdfs) : pdfs.slice(0, 1);
+    render(); msg.textContent = ''; msg.className = 'msg';
+    loadPages();
+  };
+
+  drop.onclick = () => input.click();
+  input.onchange = () => { add(input.files); input.value = ''; };
+  // The whole panel accepts a drop, not just the dashed area
+  panel.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  panel.ondragleave = e => { if (!panel.contains(e.relatedTarget)) drop.classList.remove('over'); };
+  panel.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); add(e.dataTransfer.files); };
+
+  go.onclick = async () => {
+    msg.className = 'msg';
+    if (!files.length) { msg.textContent = 'Select a file first.'; msg.classList.add('err'); return; }
+    const fd = new FormData();
+    files.forEach(f => fd.append(multi ? 'files' : 'file', f));
+    if (picker) fd.append('ranges', picker.value());
+    if (viewer) {
+      const v = viewer.value();
+      if (!v) { msg.textContent = 'Wait for the preview to finish loading.'; msg.classList.add('err'); return; }
+      if (!v.split(',').some(a => a !== '0')) { msg.textContent = 'No pages rotated yet.'; msg.classList.add('err'); return; }
+      fd.append('rotations', v);
+    }
+    const lvl = panel.querySelector('[name=level]:checked');
+    if (lvl) fd.append('level', lvl.value);
+    go.disabled = true; msg.textContent = 'Processing...'; msg.classList.add('busy');
+    try {
+      const res = await fetch('/' + tool, { method: 'POST', body: fd });
+      if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.detail || res.statusText); }
+      const blob = await res.blob();
+      msg.className = 'msg ok';
+      const name = (res.headers.get('Content-Disposition') || '').match(/filename="(.+)"/)?.[1] || 'output';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+      URL.revokeObjectURL(a.href);
+      if (tool === 'compress') {
+        const o = +res.headers.get('X-Original-Size'), n = +res.headers.get('X-New-Size');
+        msg.textContent = n < o ? `Done: ${kb(o)} → ${kb(n)} (saved ${Math.round((1 - n/o) * 100)}%)` : 'Already as small as it gets, could not compress further.';
+        if (lvl.value !== 'light' && res.headers.get('X-Engine') !== 'ghostscript') msg.textContent += ' (Ghostscript not found, used light mode)';
+      } else msg.textContent = 'Done! File downloaded.';
+    } catch (e) { msg.textContent = 'Error: ' + e.message; msg.className = 'msg err'; }
+    go.disabled = false;
+  };
+});
+</script>
+</body>
+</html>
